@@ -1286,6 +1286,38 @@ def parse_cookie_text(text: str) -> dict[str, str]:
     return out
 
 
+_CURL_START_RE = re.compile(r"(?mi)^\s*curl(?:\.exe)?\s")
+_CURL_COOKIE_RE = re.compile(r"""(?:\s-b|\s--cookie)\s+(['"])(.*?)\1""", re.S)
+_CURL_COOKIE_HDR_RE = re.compile(r"""\s(?:-H|--header)\s+(['"])\s*cookie\s*:\s*(.*?)\1""", re.S | re.I)
+_CURL_IDENT_RE = re.compile(r'identifier\\*"\s*:\s*\\*"(\d+)')
+
+
+def looks_like_curl(text: str) -> bool:
+    return bool(_CURL_START_RE.search(text or ""))
+
+
+def parse_curl_accounts(text: str) -> list[tuple[str, dict]]:
+    """从浏览器「复制为 cURL」(bash 或 cmd) 文本中提取 cookie；可一次粘贴多条 curl。
+
+    标签取请求体里的 muse 用户 identifier（acc-<id>），没有时留空。
+    """
+    out: list[tuple[str, dict]] = []
+    starts = [m.start() for m in _CURL_START_RE.finditer(text or "")]
+    for i, start in enumerate(starts):
+        chunk = text[start:starts[i + 1] if i + 1 < len(starts) else len(text)]
+        if "^" in chunk:                       # cmd 风格：^" ^% ^\^" 等转义
+            chunk = re.sub(r"\^(.)", r"\1", chunk.replace("^\n", " ").replace("^\r\n", " "))
+        m = _CURL_COOKIE_RE.search(" " + chunk) or _CURL_COOKIE_HDR_RE.search(" " + chunk)
+        if not m:
+            continue
+        cookies = parse_cookie_text(m.group(2))
+        if not cookies:
+            continue
+        ident = _CURL_IDENT_RE.search(chunk)
+        out.append((f"acc-{ident.group(1)}" if ident else "", cookies))
+    return out
+
+
 def parse_batch(text: str) -> list[tuple[str, dict]]:
     """批量导入：每行 `标签 | cookie串`，标签可省略。"""
     out: list[tuple[str, dict]] = []
@@ -2601,6 +2633,24 @@ def add_account(req: AccountRequest, _=Depends(auth)):
     proxy = req.proxy.configuration() if req.proxy else None
     added: list[dict] = []
     seen: list[dict] = []          # 本次导入的所有 cookie，用来检查核心项是否齐全
+
+    # 粘贴的是「复制为 cURL」文本：直接从中提取 cookie（可多条）
+    for field in ("batch", "cookie_header"):
+        text = getattr(req, field) or ""
+        if not looks_like_curl(text):
+            continue
+        parsed = parse_curl_accounts(text)
+        if not parsed:
+            raise HTTPException(400, "cURL 里没有找到 cookie（需要 -b '...' 或 -H 'cookie: ...'）")
+        for label, cookies in parsed:
+            if req.label and len(parsed) == 1:
+                label = req.label
+            acc = store.add_account(cookies, label)
+            seen.append(cookies)
+            added.append({"id": acc["id"], "label": acc["label"],
+                          "cookie_count": len(cookies),
+                          "expires_at": acc.get("expires_at")})
+        setattr(req, field, None)
 
     if req.batch:
         for label, cookies in parse_batch(req.batch):

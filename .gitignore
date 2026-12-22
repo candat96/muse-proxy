@@ -65,3 +65,13 @@ Thumbs.db
 
 # Independent generation queue settings
 data/generation-queue.json
+
+# Local fork: never commit anything runtime under data/ (cookies, keys, tasks, media)
+data/*
+!data/accounts.example.json
+!data/media/
+data/media/*
+!data/media/.gitkeep
+!data/downloads/
+data/downloads/*
+!data/downloads/.gitkeep

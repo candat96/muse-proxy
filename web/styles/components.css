@@ -448,3 +448,39 @@
   .updpill-alert{border-color:rgba(251,191,36,.8)!important;background:rgba(251,191,36,.15)!important;color:var(--warn)!important;animation:pulse 1.6s infinite}
   footer a:hover{text-decoration:underline;text-underline-offset:3px}
 
+
+/* Nút & hộp thoại thêm tài khoản (tiếng Việt) */
+.vn-add-btn{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:0;font-weight:600;white-space:nowrap}
+.vn-add-btn:hover{filter:brightness(1.08)}
+.vn-add-side{display:block;width:calc(100% - 20px);margin:10px 10px 4px;padding:10px 12px;font-size:13.5px}
+.vn-add-dlg{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--bg2,#111);color:var(--text,#eee);border:1px solid var(--line,#333);border-radius:12px;padding:20px}
+.vn-add-dlg::backdrop{background:rgba(0,0,0,.55)}
+.vn-add-dlg textarea,.vn-add-dlg input{width:100%;box-sizing:border-box}
+.vn-add-dlg label{display:block;margin:10px 0 4px}
+
+/* Danh sách tài khoản kiểu mới */
+.vq-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 12px}
+.vq-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vq-chip{background:var(--bg2,#151821);border:1px solid var(--line,#2a2f3a);color:var(--muted,#9aa3b2);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+.vq-chip b{margin-left:4px;color:var(--text,#e6e9ef)}
+.vq-chip.on{color:#fff;border-color:transparent}
+.vq-chip.on.vq-chip-info{background:#3b6fd8}.vq-chip.on.vq-chip-ok{background:#16a34a}.vq-chip.on.vq-chip-warn{background:#d97706}
+.vq-chip.on.vq-chip-bad{background:#dc2626}.vq-chip.on.vq-chip-mute{background:#4b5563}
+.vq-chip.on b{color:#fff}
+.vq-tools{display:flex;gap:8px;flex-wrap:wrap}
+.vq-tools input{min-width:180px}
+.vq-week{min-width:190px}
+.vq-week-top{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--muted,#9aa3b2)}
+.vq-week-top b{font-size:16px}
+.vq-bar{height:7px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin:4px 0 3px}
+.vq-bar i{display:block;height:100%;border-radius:99px}
+.vq-bg-ok{background:linear-gradient(90deg,#16a34a,#4ade80)}.vq-bg-warn{background:linear-gradient(90deg,#d97706,#fbbf24)}.vq-bg-bad{background:#dc2626}
+.vq-ok{color:#22c55e}.vq-warn{color:#f59e0b}.vq-bad{color:#ef4444}
+.vq-sub{font-size:11px;color:var(--muted,#9aa3b2);margin-top:2px}
+.vq-stale{color:#f59e0b}
+.vq-num{font-size:14px;font-weight:600;white-space:nowrap}
+.vq-row.vq-st-off{opacity:.55}
+.vq-row td:first-child{box-shadow:inset 3px 0 0 transparent}
+.vq-row.vq-st-ready td:first-child{box-shadow:inset 3px 0 0 #16a34a}
+.vq-row.vq-st-cool td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+.vq-row.vq-st-week td:first-child,.vq-row.vq-st-err td:first-child{box-shadow:inset 3px 0 0 #dc2626}
